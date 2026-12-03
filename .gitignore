@@ -1,0 +1,24 @@
+# Local toolchain + build outputs — NOT pushed to GitHub.
+# GitHub Actions installs its own JDK, Android SDK and Gradle.
+jdk17/
+android-sdk/
+gradle-dist/
+node_modules/
+.gradle/
+
+# Android build outputs
+android/app/build/
+android/build/
+android/app/src/main/assets/public/
+android/.gradle/
+android/local.properties
+
+# Built APKs (delivered via the Actions artifact, not committed)
+*.apk
+*.aab
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
