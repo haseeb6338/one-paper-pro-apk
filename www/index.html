@@ -58,6 +58,24 @@
       }
       #app-back-fab.visible { display: flex; }
       #app-back-fab:active { opacity: 0.85; }
+      /* Header title fix (3 Dec 2026): "One Paper Pro" was truncated to
+         "One Pape.." on a 390px screen — the title (text-lg + truncate)
+         plus the two header buttons did not fit in 390px. Shrink the
+         title a little, give it room by trimming header/button padding,
+         and remove the ellipsis so the full name always shows. The name
+         itself is NOT shortened. */
+      header.sticky { padding-left: 12px !important; padding-right: 12px !important; }
+      header.sticky p.truncate {
+        font-size: 16px !important;
+        white-space: nowrap !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        flex-shrink: 0 !important;
+      }
+      header.sticky button {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+      }
     </style>
   <link rel="stylesheet" crossorigin href="./assets/index-qkrmy8c6.css"><script defer crossorigin src="./assets/index-hyshbkzb.js"></script></head>
   <body>
