@@ -17,12 +17,144 @@
          lives outside the space's routes and fails auth. -->
     <link rel="icon" href="data:," />
     <title>One Paper Pro</title>
-    
+    <!-- APK loading screen (3 Dec 2026): the React bundle loads with defer
+         and the app fetches ~10 MB of JSON before it mounts, so the page
+         would otherwise sit blank (black on dark-mode phones) while
+         loading. This inline overlay paints immediately — no external
+         files — and the script at the end of <body> hides it once React
+         has rendered. -->
+    <style>
+      html, body { background: #0D2B4E; margin: 0; padding: 0; }
+      #app-loading {
+        position: fixed; inset: 0; z-index: 9999;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: #0D2B4E; color: #ffffff;
+        font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        transition: opacity 0.4s ease;
+      }
+      #app-loading.hidden { opacity: 0; pointer-events: none; }
+      #app-loading .app-loading-title { font-size: 28px; font-weight: 700; letter-spacing: 0.5px; margin: 0 0 24px 0; }
+      #app-loading .app-loading-track { width: 220px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.25); overflow: hidden; }
+      #app-loading .app-loading-bar { height: 100%; width: 40%; border-radius: 3px; background: #E8912D; animation: app-loading-slide 1.2s ease-in-out infinite; }
+      @keyframes app-loading-slide {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(250%); }
+      }
+      #app-loading .app-loading-text { margin: 16px 0 0 0; font-size: 14px; opacity: 0.8; }
+      /* Floating back button (3 Dec 2026): the app's back button sits at
+         the top of each view, so after scrolling down a lesson or quiz
+         the user had to scroll all the way up to go back. This fixed
+         button stays visible and triggers the same back action. It sits
+         above the fixed bottom nav (~62px tall). */
+      #app-back-fab {
+        position: fixed; left: 16px; bottom: 76px; z-index: 9000;
+        width: 48px; height: 48px; border-radius: 50%;
+        background: #0D2B4E; color: #ffffff;
+        border: none; cursor: pointer;
+        display: none; align-items: center; justify-content: center;
+        font-size: 22px; font-weight: 700; line-height: 1;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      }
+      #app-back-fab.visible { display: flex; }
+      #app-back-fab:active { opacity: 0.85; }
+    </style>
   <link rel="stylesheet" crossorigin href="./assets/index-qkrmy8c6.css"><script defer crossorigin src="./assets/index-hyshbkzb.js"></script></head>
   <body>
+    <div id="app-loading">
+      <div class="app-loading-title">One Paper Pro</div>
+      <div class="app-loading-track"><div class="app-loading-bar"></div></div>
+      <div class="app-loading-text">Loading...</div>
+    </div>
+    <button id="app-back-fab" type="button" aria-label="Back">←</button>
     <div
       data-generated-space-root=""
       data-generated-space-slug="one-paper-pro"
     ></div>
+    <script>
+      (function () {
+        var overlay = document.getElementById('app-loading');
+        if (!overlay) return;
+        var hidden = false;
+        function hide() {
+          if (hidden) return;
+          hidden = true;
+          overlay.classList.add('hidden');
+          setTimeout(function () {
+            if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+          }, 450);
+        }
+        // Safety fallback: never stick forever if rendering fails.
+        setTimeout(hide, 10000);
+        var root = document.querySelector('[data-generated-space-root]');
+        if (!root) return;
+        if (root.childNodes.length > 0) {
+          setTimeout(hide, 300);
+          return;
+        }
+        var observer = new MutationObserver(function () {
+          if (root.childNodes.length > 0) {
+            observer.disconnect();
+            setTimeout(hide, 300);
+          }
+        });
+        observer.observe(root, { childList: true });
+      })();
+
+      // Floating back button (3 Dec 2026): navigation is internal React
+      // state (a view stack; there is no History API, so history.back()
+      // would exit the app, not go back). The only reliable way to
+      // trigger the real back action from outside React is to click the
+      // back control the current view already renders. Priority order:
+      // 1. the top BackButton ("← Back" / "← Home" / "← Lessons") —
+      //    covers lesson, subject, track and most other views;
+      // 2. the quiz "✕ Close" button (aria-label "Close the quiz") —
+      //    the quiz view has no top BackButton, its back action is Close;
+      // 3. a quiz "Back" button (exact text "Back") — results / error
+      //    states, where onBack/onExit is the back action.
+      // "← Previous" (previous-question) buttons are never matched.
+      // The button only shows when a back target exists (hidden on Home).
+      (function () {
+        var fab = document.getElementById('app-back-fab');
+        if (!fab) return;
+        function findBackTarget() {
+          var buttons = document.querySelectorAll('button');
+          var i, t;
+          for (i = 0; i < buttons.length; i++) {
+            t = (buttons[i].textContent || '').trim();
+            if (/^←\s*(Back|Home|Lessons)\s*$/.test(t)) return buttons[i];
+          }
+          var closeBtn = document.querySelector('button[aria-label="Close the quiz"]');
+          if (closeBtn) return closeBtn;
+          for (i = 0; i < buttons.length; i++) {
+            t = (buttons[i].textContent || '').trim();
+            if (t === 'Back') return buttons[i];
+          }
+          return null;
+        }
+        function update() {
+          if (findBackTarget()) {
+            fab.classList.add('visible');
+          } else {
+            fab.classList.remove('visible');
+          }
+        }
+        fab.addEventListener('click', function () {
+          var target = findBackTarget();
+          if (target) target.click();
+        });
+        var debounce = null;
+        function scheduleUpdate() {
+          if (debounce) return;
+          debounce = setTimeout(function () {
+            debounce = null;
+            update();
+          }, 100);
+        }
+        var observer = new MutationObserver(scheduleUpdate);
+        observer.observe(document.body, { childList: true, subtree: true });
+        update();
+      })();
+    </script>
   </body>
 </html>
