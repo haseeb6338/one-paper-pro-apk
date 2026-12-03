@@ -41,6 +41,17 @@
         100% { transform: translateX(250%); }
       }
       #app-loading .app-loading-text { margin: 16px 0 0 0; font-size: 14px; opacity: 0.8; }
+      /* Credit line (3 Dec 2026): "Developed by Haseeb Abbas" at the bottom
+         of the loading screen, styled like the footer credit at the end of
+         every page (same wording, same simple bold text line, centred) —
+         only the colour adapts: white on the navy overlay instead of dark
+         on a light surface. It is inside #app-loading, so it disappears
+         with the overlay when React mounts. */
+      #app-loading .app-loading-credit {
+        position: absolute; left: 0; right: 0; bottom: 24px;
+        text-align: center; font-size: 14px; font-weight: 700;
+        color: rgba(255, 255, 255, 0.85);
+      }
       /* Floating back button (3 Dec 2026): the app's back button sits at
          the top of each view, so after scrolling down a lesson or quiz
          the user had to scroll all the way up to go back. This fixed
@@ -77,12 +88,13 @@
         padding-right: 10px !important;
       }
     </style>
-  <link rel="stylesheet" crossorigin href="./assets/index-qkrmy8c6.css"><script defer crossorigin src="./assets/index-hyshbkzb.js"></script></head>
+  <link rel="stylesheet" crossorigin href="./assets/index-qkrmy8c6.css"><script defer crossorigin src="./assets/index-c4fj6wjh.js"></script></head>
   <body>
     <div id="app-loading">
       <div class="app-loading-title">One Paper Pro</div>
       <div class="app-loading-track"><div class="app-loading-bar"></div></div>
       <div class="app-loading-text">Loading...</div>
+      <div class="app-loading-credit">Developed by Haseeb Abbas</div>
     </div>
     <button id="app-back-fab" type="button" aria-label="Back">←</button>
     <div
